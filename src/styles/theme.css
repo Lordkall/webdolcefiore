@@ -2340,14 +2340,20 @@ a {
     display: none;
   }
   .hero__mobile-cookies {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(64px, 108px));
     align-items: center;
+    justify-items: center;
     justify-content: center;
-    gap: 18px;
-    margin: 4px 0 14px;
+    gap: 12px;
+    margin: 6px 0 16px;
+    width: 100%;
   }
   .hero-float-cookie--mobile {
-    width: 128px;
+    width: 100%;
+  }
+  .hero-float-cookie--mobile.hero-float-cookie--far {
+    width: 84%;
   }
   .flavors__stage,
   .builder__grid,
@@ -2407,11 +2413,17 @@ a {
     opacity: 0.45;
   }
   .hero__mobile-cookies {
-    gap: 14px;
-    margin: 2px 0 12px;
+    gap: 8px;
+    margin: 4px 0 14px;
+    grid-template-columns: repeat(4, 1fr);
   }
   .hero-float-cookie--mobile {
-    width: 112px;
+    width: 100%;
+    max-width: 86px;
+  }
+  .hero-float-cookie--mobile.hero-float-cookie--far {
+    width: 86%;
+    max-width: 74px;
   }
   .hero-float-cookie__pill {
     display: none;
