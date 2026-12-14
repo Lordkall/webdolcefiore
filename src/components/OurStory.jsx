@@ -12,7 +12,7 @@ export default function OurStory() {
         <div className="story__grid">
           <div className="story__photo">
             <img
-              src="./images/bolsita-duraznitos.jpg"
+              src="./images/bolsita-duraznitos.jpg?v=clean2"
               alt="Duraznitos a base de leche Dolce Fiore en bolsitas individuales"
             />
             <div className="story__photo-foot">

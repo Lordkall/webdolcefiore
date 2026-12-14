@@ -46,7 +46,7 @@ export const FLAVORS = [
       'Tradicionales duraznitos a base de leche en colores pasteles, con textura esponjosa y rebozado de azúcar cristal en bolsita individual con cinta.',
     tags: ['A base de leche', 'Bolsita individual', '5 unid. · $1.00'],
     image: './images/duraznitos.jpg',
-    bagImage: './images/bolsita-duraznitos.jpg',
+    bagImage: './images/bolsita-duraznitos.jpg?v=clean2',
     cutoutImage: './images/cutout-duraznitos.png',
     bgColor: '#F8DCD7',
     cardColor: '#FDECE9',
