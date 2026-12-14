@@ -5,7 +5,7 @@ export default function BoxBuilder({
   quantities,
   onIncrement,
   onDecrement,
-  onAddToCart,
+  onOpenCart,
   onClearDraft,
   bcvRate,
 }) {
@@ -165,11 +165,11 @@ export default function BoxBuilder({
             type="button"
             className="btn btn--primary"
             disabled={totalBags === 0}
-            onClick={onAddToCart}
+            onClick={onOpenCart}
             style={{ minWidth: 230 }}
           >
             <ShoppingBag size={18} />
-            {totalBags === 0 ? 'Elige tus bolsitas' : 'Agregar al pedido'}
+            {totalBags === 0 ? 'Elige tus bolsitas' : 'Ver pedido y enviar por WhatsApp'}
           </button>
         </div>
       </div>

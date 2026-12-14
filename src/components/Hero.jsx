@@ -69,6 +69,12 @@ export default function Hero({ bcvRate }) {
               <img src="./images/logo-dolce-fiore.png" alt="Dolce Fiore Repostería" />
             </div>
 
+            {/* Mobile cookies directly below the logo */}
+            <div className="hero__mobile-cookies" aria-hidden="true">
+              {renderCookie(mantequilla, 'hero-float-cookie--mobile hero-float-cookie--1', 0)}
+              {renderCookie(duraznitos, 'hero-float-cookie--mobile hero-float-cookie--2', 0)}
+            </div>
+
             <span className="hero__badge">Bolsitas individuales · $ y Bs. (Tasa BCV)</span>
 
             <h1 className="hero__headline">

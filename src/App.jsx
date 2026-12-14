@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { FLAVORS } from './data/catalog';
+import { ShoppingBag, ArrowRight } from 'lucide-react';
+import { FLAVORS, formatUsd, formatBs } from './data/catalog';
 import { useBcvRate } from './hooks/useBcvRate';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -18,7 +19,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('sabores');
   const [hideNavForBuilder, setHideNavForBuilder] = useState(false);
 
-  const [draftQuantities, setDraftQuantities] = useState({});
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderSentNotice, setOrderSentNotice] = useState(false);
@@ -27,9 +27,11 @@ export default function App() {
     const sections = ['sabores', 'box', 'donde', 'historia'];
     const handleScroll = () => {
       const boxEl = document.getElementById('box');
-      if (boxEl) {
+      if (boxEl && window.innerWidth > 1020) {
         const rect = boxEl.getBoundingClientRect();
         setHideNavForBuilder(rect.top < 80 && rect.bottom > 220);
+      } else {
+        setHideNavForBuilder(false);
       }
 
       const scrollPos = window.scrollY + 180;
@@ -43,43 +45,39 @@ export default function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   const handleIncrement = (flavorId) => {
     const flavor = FLAVORS.find((f) => f.id === flavorId);
     if (!flavor?.available) return;
-    setDraftQuantities((prev) => ({
-      ...prev,
-      [flavorId]: (prev[flavorId] || 0) + 1,
-    }));
+    setCart((prev) => {
+      const existing = prev.find((item) => item.flavorId === flavorId);
+      if (existing) {
+        return prev.map((item) =>
+          item.flavorId === flavorId ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [...prev, { flavorId, quantity: 1 }];
+    });
   };
 
   const handleDecrement = (flavorId) => {
-    setDraftQuantities((prev) => {
-      const current = prev[flavorId] || 0;
-      if (current <= 0) return prev;
-      return { ...prev, [flavorId]: current - 1 };
-    });
-  };
-
-  const handleAddToCart = () => {
     setCart((prev) => {
-      const next = [...prev];
-      Object.entries(draftQuantities).forEach(([flavorId, qty]) => {
-        if (!qty) return;
-        const existing = next.find((item) => item.flavorId === flavorId);
-        if (existing) {
-          existing.quantity += qty;
-        } else {
-          next.push({ flavorId, quantity: qty });
-        }
-      });
-      return next;
+      const existing = prev.find((item) => item.flavorId === flavorId);
+      if (!existing) return prev;
+      if (existing.quantity <= 1) {
+        return prev.filter((item) => item.flavorId !== flavorId);
+      }
+      return prev.map((item) =>
+        item.flavorId === flavorId ? { ...item, quantity: item.quantity - 1 } : item
+      );
     });
-    setDraftQuantities({});
-    setCartOpen(true);
   };
 
   const handleUpdateQty = (flavorId, qty) => {
@@ -103,7 +101,16 @@ export default function App() {
     setTimeout(() => setOrderSentNotice(false), 4500);
   };
 
+  const quantitiesMap = cart.reduce((acc, item) => {
+    acc[item.flavorId] = item.quantity;
+    return acc;
+  }, {});
+
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartTotalUsd = cart.reduce((sum, item) => {
+    const fl = FLAVORS.find((f) => f.id === item.flavorId);
+    return sum + (fl ? fl.priceUsd * item.quantity : 0);
+  }, 0);
 
   return (
     <>
@@ -120,11 +127,11 @@ export default function App() {
         <Marquee />
         <FlavorsShowcase bcvRate={bcv.rate} onQuickAddFlavor={handleIncrement} />
         <BoxBuilder
-          quantities={draftQuantities}
+          quantities={quantitiesMap}
           onIncrement={handleIncrement}
           onDecrement={handleDecrement}
-          onAddToCart={handleAddToCart}
-          onClearDraft={() => setDraftQuantities({})}
+          onOpenCart={() => setCartOpen(true)}
+          onClearDraft={() => setCart([])}
           bcvRate={bcv.rate}
         />
         <HowToOrder bcvRate={bcv.rate} />
@@ -133,6 +140,34 @@ export default function App() {
       </main>
 
       <Footer bcvRate={bcv.rate} />
+
+      {/* Floating Cart Pill (always reachable on mobile & desktop) */}
+      {!cartOpen && (
+        <button
+          type="button"
+          className={`floating-cart ${cartCount > 0 ? 'has-items' : ''}`}
+          onClick={() => setCartOpen(true)}
+          aria-label="Abrir mi pedido"
+        >
+          <span className="floating-cart__icon">
+            <ShoppingBag size={18} />
+            <span className="floating-cart__badge">{cartCount}</span>
+          </span>
+          {cartCount > 0 ? (
+            <span className="floating-cart__text">
+              <strong>{formatUsd(cartTotalUsd)}</strong>
+              <small>{formatBs(cartTotalUsd, bcv.rate)}</small>
+            </span>
+          ) : (
+            <span className="floating-cart__text">
+              <strong>Mi pedido</strong>
+            </span>
+          )}
+          <span className="floating-cart__cta">
+            {cartCount > 0 ? 'Pedir' : 'Ver'} <ArrowRight size={15} />
+          </span>
+        </button>
+      )}
 
       <CartDrawer
         isOpen={cartOpen}
