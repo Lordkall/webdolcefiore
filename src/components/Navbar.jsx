@@ -4,7 +4,7 @@ import { BRAND } from '../data/catalog';
 
 const NAV_ITEMS = [
   { id: 'sabores', label: 'Sabores' },
-  { id: 'box', label: 'Arma tu caja' },
+  { id: 'box', label: 'Haz tu pedido' },
   { id: 'donde', label: 'Dónde y cómo pedir' },
   { id: 'historia', label: 'Nuestra historia' },
 ];

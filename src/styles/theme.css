@@ -1419,16 +1419,134 @@ a {
 }
 
 .real-box-card {
-  margin-top: 18px;
+  margin-top: 24px;
   background: var(--cream);
   color: var(--wine-dark);
   border-radius: 26px;
   border: 2.5px solid var(--wine-dark);
-  padding: 16px;
+  padding: 18px;
   display: grid;
   grid-template-columns: 230px 1fr;
   gap: 18px;
   align-items: center;
+}
+
+.is-coming-soon-boxes {
+  background: rgba(254, 243, 230, 0.94);
+}
+
+.bags-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.bag-card {
+  position: relative;
+  border-radius: 28px;
+  border: 3px solid var(--wine-dark);
+  color: var(--wine-dark);
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 18px;
+  align-items: center;
+  box-shadow: var(--shadow-warm);
+}
+
+.bag-card__media img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 2px solid #ffffff;
+}
+
+.bag-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bag-card__tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--wine);
+  color: var(--cream);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bag-card__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  opacity: 0.85;
+}
+
+.bag-card__meta strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.bag-card__meta span {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--wine);
+}
+
+.coming-soon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.is-coming-soon-card {
+  opacity: 0.82;
+  cursor: default;
+  filter: saturate(0.75);
+}
+
+.is-coming-soon-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.coming-soon-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--wine-dark);
+  color: var(--cream);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.coming-soon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--wine);
+  color: var(--cream);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.flavor-thumb.is-coming-soon {
+  opacity: 0.72;
 }
 
 .real-box-card__photos {
@@ -2242,7 +2360,10 @@ a {
   .builder-bar .btn {
     width: 100%;
   }
-  .real-box-card {
+  .real-box-card,
+  .bags-grid,
+  .coming-soon-grid,
+  .bag-card {
     grid-template-columns: 1fr;
   }
   .tray-slots--8 {

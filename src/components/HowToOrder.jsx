@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react';
-import { BRAND, BOX_SIZES, formatUsd, formatBs } from '../data/catalog';
+import { BRAND, FLAVORS, formatUsd, formatBs } from '../data/catalog';
 
 export default function HowToOrder({ bcvRate }) {
   return (
@@ -14,14 +14,14 @@ export default function HowToOrder({ bcvRate }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
             <div className="step-cards">
               <div className="step-card">
-                <h3>1. Arma tu cajita</h3>
+                <h3>1. Elige tus bolsitas individuales</h3>
                 <p>
-                  Escoge entre 4, 6 u 8 porciones combinando Galletas de Mantequilla (15 u.),
-                  Duraznitos (5 u.), Naranjitas (5 u.) y Chocos (6 u.).
+                  Disponibles hoy en presentación individual: Galletas de Mantequilla (15 unid. ·
+                  $1.00) y Duraznitos a base de leche (5 unid. · $1.00).
                 </p>
                 <div className="step-pills">
-                  <span className="step-pill">Desde 20 galletas</span>
-                  <span className="step-pill">Hasta 120 galletas</span>
+                  <span className="step-pill">Bolsitas de $1.00</span>
+                  <span className="step-pill">Listas para llevar</span>
                 </div>
               </div>
 
@@ -29,7 +29,7 @@ export default function HowToOrder({ bcvRate }) {
                 <h3>2. Calcula en $ o Bs. (BCV)</h3>
                 <p>
                   El resumen convierte tu pedido automáticamente a Bolívares según la tasa oficial
-                  del BCV del día, con el costo de empaque ya optimizado.
+                  del BCV del día.
                 </p>
                 <div className="step-pills">
                   <span className="step-pill">Pago Móvil</span>
@@ -52,45 +52,53 @@ export default function HowToOrder({ bcvRate }) {
             </div>
 
             <div className="polaroid">
-              <img src="./images/caja-dolce.jpg?v=original" alt="Caja Dolce Fiore lista para entregar" />
+              <img
+                src="./images/bolsita-mantequilla.jpg"
+                alt="Bolsita individual de galletas Dolce Fiore"
+                style={{ objectPosition: 'center 35%' }}
+              />
               <div className="polaroid__caption">
-                <span>Empaque impreso Dolce Fiore con visor transparente.</span>
-                <span className="polaroid__stamp">NUESTRA CAJA</span>
+                <span>Bolsitas individuales selladas con cinta.</span>
+                <span className="polaroid__stamp">DISPONIBLE HOY</span>
               </div>
             </div>
           </div>
 
           <div className="info-panel">
-            <h3>Guía de cajitas y empaque</h3>
+            <h3>Presentación disponible y próximos lanzamientos</h3>
             <p style={{ margin: '0 0 12px', fontSize: '0.9rem', opacity: 0.85 }}>
-              Al ofrecer porciones pequeñas a precio accesible, agruparlas en cajas de 4, 6 u 8
-              porciones permite cubrir el empaque protector sin encarecer cada galleta.
+              Por ahora trabajamos con nuestras bolsitas individuales a $1.00. Muy pronto
+              sumaremos Naranjitas, Chocos y cajas personalizadas.
             </p>
 
             <table className="pack-table">
               <thead>
                 <tr>
-                  <th>Cajita</th>
-                  <th>Capacidad</th>
-                  <th>Empaque</th>
+                  <th>Producto</th>
+                  <th>Presentación</th>
+                  <th>Precio</th>
                 </tr>
               </thead>
               <tbody>
-                {BOX_SIZES.map((box) => (
-                  <tr key={box.id}>
+                {FLAVORS.map((flavor) => (
+                  <tr key={flavor.id}>
                     <td>
-                      <strong>{box.name}</strong>
-                      <div style={{ fontSize: '0.78rem', opacity: 0.78 }}>{box.description}</div>
+                      <strong>{flavor.name}</strong>
                     </td>
                     <td>
-                      <strong>{box.portions} porciones</strong>
-                      <div style={{ fontSize: '0.78rem', opacity: 0.78 }}>{box.cookieRange}</div>
+                      <span>{flavor.available ? flavor.shortUnit : 'Próximamente'}</span>
                     </td>
                     <td>
-                      <strong>{formatUsd(box.packagingUsd)}</strong>
-                      <div style={{ fontSize: '0.76rem', opacity: 0.78 }}>
-                        {formatBs(box.packagingUsd, bcvRate)}
-                      </div>
+                      {flavor.available ? (
+                        <>
+                          <strong>{formatUsd(flavor.priceUsd)}</strong>
+                          <div style={{ fontSize: '0.76rem', opacity: 0.78 }}>
+                            {formatBs(flavor.priceUsd, bcvRate)}
+                          </div>
+                        </>
+                      ) : (
+                        <span className="step-pill">Pronto</span>
+                      )}
                     </td>
                   </tr>
                 ))}

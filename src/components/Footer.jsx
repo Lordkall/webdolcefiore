@@ -22,7 +22,7 @@ export default function Footer({ bcvRate }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
             <a href="#box" className="btn btn--cream">
-              Arma tu caja ahora <ArrowUpRight size={17} />
+              Hacer mi pedido ahora <ArrowUpRight size={17} />
             </a>
             <span style={{ fontSize: '0.82rem', opacity: 0.78 }}>
               Tasa BCV activa: Bs. {Number(bcvRate).toFixed(2)} / $

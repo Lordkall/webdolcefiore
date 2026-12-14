@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BOX_SIZES, FLAVORS } from './data/catalog';
+import { FLAVORS } from './data/catalog';
 import { useBcvRate } from './hooks/useBcvRate';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -18,10 +18,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('sabores');
   const [hideNavForBuilder, setHideNavForBuilder] = useState(false);
 
-  const [boxSizeId, setBoxSizeId] = useState('dolce');
-  const [slots, setSlots] = useState([]);
-  const [editingBoxId, setEditingBoxId] = useState(null);
-
+  const [draftQuantities, setDraftQuantities] = useState({});
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderSentNotice, setOrderSentNotice] = useState(false);
@@ -50,104 +47,57 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const currentBoxMeta = BOX_SIZES.find((b) => b.id === boxSizeId) || BOX_SIZES[1];
-
-  const handleSelectBoxSize = (nextSizeId) => {
-    const nextMeta = BOX_SIZES.find((b) => b.id === nextSizeId) || BOX_SIZES[1];
-    setBoxSizeId(nextSizeId);
-    setSlots((prev) => prev.slice(0, nextMeta.portions));
+  const handleIncrement = (flavorId) => {
+    const flavor = FLAVORS.find((f) => f.id === flavorId);
+    if (!flavor?.available) return;
+    setDraftQuantities((prev) => ({
+      ...prev,
+      [flavorId]: (prev[flavorId] || 0) + 1,
+    }));
   };
 
-  const handleAddFlavor = (flavorId) => {
-    setSlots((prev) => {
-      if (prev.length >= currentBoxMeta.portions) return prev;
-      return [...prev, flavorId];
+  const handleDecrement = (flavorId) => {
+    setDraftQuantities((prev) => {
+      const current = prev[flavorId] || 0;
+      if (current <= 0) return prev;
+      return { ...prev, [flavorId]: current - 1 };
     });
   };
 
-  const handleRemoveFlavorAt = (index) => {
-    setSlots((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleRemoveOneByFlavor = (flavorId) => {
-    setSlots((prev) => {
-      const idx = prev.lastIndexOf(flavorId);
-      if (idx === -1) return prev;
-      return prev.filter((_, i) => i !== idx);
+  const handleAddToCart = () => {
+    setCart((prev) => {
+      const next = [...prev];
+      Object.entries(draftQuantities).forEach(([flavorId, qty]) => {
+        if (!qty) return;
+        const existing = next.find((item) => item.flavorId === flavorId);
+        if (existing) {
+          existing.quantity += qty;
+        } else {
+          next.push({ flavorId, quantity: qty });
+        }
+      });
+      return next;
     });
-  };
-
-  const handleSurpriseMe = () => {
-    const remaining = currentBoxMeta.portions - slots.length;
-    const baseSlots = remaining > 0 ? [...slots] : [];
-    const needed = currentBoxMeta.portions - baseSlots.length;
-    const flavorIds = FLAVORS.map((f) => f.id);
-
-    for (let i = 0; i < needed; i++) {
-      const pick =
-        i < flavorIds.length && !baseSlots.includes(flavorIds[i])
-          ? flavorIds[i]
-          : flavorIds[Math.floor(Math.random() * flavorIds.length)];
-      baseSlots.push(pick);
-    }
-    setSlots(baseSlots);
-  };
-
-  const handleClearBox = () => {
-    setSlots([]);
-  };
-
-  const handleSubmitBox = () => {
-    if (slots.length < currentBoxMeta.portions) return;
-    if (editingBoxId) {
-      setCart((prev) =>
-        prev.map((item) =>
-          item.id === editingBoxId ? { ...item, boxSizeId, slots: [...slots] } : item
-        )
-      );
-      setEditingBoxId(null);
-    } else {
-      setCart((prev) => [
-        ...prev,
-        {
-          id: `box-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          boxSizeId,
-          slots: [...slots],
-          quantity: 1,
-        },
-      ]);
-    }
-    setSlots([]);
+    setDraftQuantities({});
     setCartOpen(true);
   };
 
-  const handleEditCartItem = (item) => {
-    setEditingBoxId(item.id);
-    setBoxSizeId(item.boxSizeId);
-    setSlots([...item.slots]);
-    const el = document.getElementById('box');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleUpdateQty = (id, qty) => {
+  const handleUpdateQty = (flavorId, qty) => {
     if (qty <= 0) {
-      setCart((prev) => prev.filter((item) => item.id !== id));
+      setCart((prev) => prev.filter((item) => item.flavorId !== flavorId));
       return;
     }
-    setCart((prev) => prev.map((item) => (item.id === id ? { ...item, quantity: qty } : item)));
+    setCart((prev) =>
+      prev.map((item) => (item.flavorId === flavorId ? { ...item, quantity: qty } : item))
+    );
   };
 
-  const handleRemoveItem = (id) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-    if (editingBoxId === id) {
-      setEditingBoxId(null);
-      setSlots([]);
-    }
+  const handleRemoveItem = (flavorId) => {
+    setCart((prev) => prev.filter((item) => item.flavorId !== flavorId));
   };
 
   const handleOrderSent = () => {
     setCart([]);
-    setEditingBoxId(null);
     setCartOpen(false);
     setOrderSentNotice(true);
     setTimeout(() => setOrderSentNotice(false), 4500);
@@ -168,23 +118,14 @@ export default function App() {
       <main>
         <Hero bcvRate={bcv.rate} />
         <Marquee />
-        <FlavorsShowcase bcvRate={bcv.rate} onQuickAddFlavor={handleAddFlavor} />
+        <FlavorsShowcase bcvRate={bcv.rate} onQuickAddFlavor={handleIncrement} />
         <BoxBuilder
-          boxSizeId={boxSizeId}
-          onSelectBoxSize={handleSelectBoxSize}
-          slots={slots}
-          onAddFlavor={handleAddFlavor}
-          onRemoveFlavorAt={handleRemoveFlavorAt}
-          onRemoveOneByFlavor={handleRemoveOneByFlavor}
-          onSurpriseMe={handleSurpriseMe}
-          onClearBox={handleClearBox}
-          onSubmitBox={handleSubmitBox}
+          quantities={draftQuantities}
+          onIncrement={handleIncrement}
+          onDecrement={handleDecrement}
+          onAddToCart={handleAddToCart}
+          onClearDraft={() => setDraftQuantities({})}
           bcvRate={bcv.rate}
-          editingBoxId={editingBoxId}
-          onCancelEdit={() => {
-            setEditingBoxId(null);
-            setSlots([]);
-          }}
         />
         <HowToOrder bcvRate={bcv.rate} />
         <OurStory />
@@ -199,7 +140,6 @@ export default function App() {
         cart={cart}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
-        onEditItem={handleEditCartItem}
         onOrderSent={handleOrderSent}
         bcvRate={bcv.rate}
       />

@@ -1,42 +1,6 @@
 import { useState } from 'react';
 import { X, Plus, Minus, Trash2, Copy, Check, MessageCircle, ArrowLeft } from 'lucide-react';
-import {
-  BRAND,
-  BOX_SIZES,
-  FLAVORS,
-  formatUsd,
-  formatBs,
-} from '../data/catalog';
-
-function summarizeBox(item) {
-  const boxMeta = BOX_SIZES.find((b) => b.id === item.boxSizeId) || BOX_SIZES[1];
-  const counts = {};
-  let cookiesCount = 0;
-  let cookiesUsd = 0;
-
-  item.slots.forEach((flId) => {
-    counts[flId] = (counts[flId] || 0) + 1;
-    const fl = FLAVORS.find((f) => f.id === flId);
-    if (fl) {
-      cookiesCount += fl.piecesPerPortion;
-      cookiesUsd += fl.priceUsd;
-    }
-  });
-
-  const flavorSummary = FLAVORS.filter((f) => counts[f.id] > 0)
-    .map((f) => `${counts[f.id]} × ${f.shortName} (${counts[f.id] * f.piecesPerPortion} u.)`)
-    .join(' · ');
-
-  const unitTotalUsd = cookiesUsd + boxMeta.packagingUsd;
-
-  return {
-    boxMeta,
-    cookiesCount,
-    cookiesUsd,
-    unitTotalUsd,
-    flavorSummary,
-  };
-}
+import { BRAND, FLAVORS, formatUsd, formatBs } from '../data/catalog';
 
 export default function CartDrawer({
   isOpen,
@@ -44,7 +8,6 @@ export default function CartDrawer({
   cart,
   onUpdateQty,
   onRemoveItem,
-  onEditItem,
   onOrderSent,
   bcvRate,
 }) {
@@ -58,23 +21,27 @@ export default function CartDrawer({
     address: '',
     date: '',
     paymentMethod: 'Pago Móvil (Bs. a tasa BCV)',
-    isGift: false,
-    giftFor: '',
-    giftMessage: '',
     notes: '',
   });
 
   if (!isOpen) return null;
 
-  const totalUsd = cart.reduce((sum, item) => {
-    const info = summarizeBox(item);
-    return sum + info.unitTotalUsd * item.quantity;
-  }, 0);
+  const enriched = cart
+    .map((item) => {
+      const flavor = FLAVORS.find((f) => f.id === item.flavorId);
+      if (!flavor) return null;
+      return {
+        ...item,
+        flavor,
+        subtotalUsd: flavor.priceUsd * item.quantity,
+        cookiesCount: flavor.piecesPerPortion * item.quantity,
+      };
+    })
+    .filter(Boolean);
 
-  const totalCookies = cart.reduce((sum, item) => {
-    const info = summarizeBox(item);
-    return sum + info.cookiesCount * item.quantity;
-  }, 0);
+  const totalUsd = enriched.reduce((sum, item) => sum + item.subtotalUsd, 0);
+  const totalCookies = enriched.reduce((sum, item) => sum + item.cookiesCount, 0);
+  const totalBags = enriched.reduce((sum, item) => sum + item.quantity, 0);
 
   const buildOrderText = () => {
     const lines = [
@@ -91,25 +58,20 @@ export default function CartDrawer({
       `• *Método de pago:* ${details.paymentMethod}`,
       details.notes ? `• *Notas:* ${details.notes}` : null,
       ``,
-      `*DETALLE DE CAJITAS (${totalCookies} galletas totales):*`,
+      `*DETALLE DE BOLSITAS (${totalBags} ${totalBags === 1 ? 'bolsita' : 'bolsitas'} · ${totalCookies} galletas):*`,
     ].filter(Boolean);
 
-    cart.forEach((item, idx) => {
-      const info = summarizeBox(item);
+    enriched.forEach((item, idx) => {
       lines.push(
-        `${idx + 1}. ${item.quantity} x *${info.boxMeta.name}* (${info.cookiesCount} galletas c/u)`
+        `${idx + 1}. ${item.quantity} x *Bolsita ${item.flavor.name}* (${item.cookiesCount} galletas)`
       );
-      lines.push(`   Sabores: ${info.flavorSummary}`);
       lines.push(
-        `   Subtotal caja: ${formatUsd(info.unitTotalUsd * item.quantity)} (${formatBs(
-          info.unitTotalUsd * item.quantity,
-          bcvRate
-        )})`
+        `   Subtotal: ${formatUsd(item.subtotalUsd)} (${formatBs(item.subtotalUsd, bcvRate)})`
       );
     });
 
     lines.push(`------------------------`);
-    lines.push(`*TOTAL USD (galletas + empaque):* ${formatUsd(totalUsd)}`);
+    lines.push(`*TOTAL USD:* ${formatUsd(totalUsd)}`);
     lines.push(
       `*TOTAL BS. (BCV ${Number(bcvRate).toFixed(2)}):* ${formatBs(totalUsd, bcvRate)}`
     );
@@ -159,83 +121,66 @@ export default function CartDrawer({
         </div>
 
         <div className="drawer__body">
-          {cart.length === 0 ? (
+          {enriched.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 12px' }}>
               <p style={{ fontFamily: 'var(--f-serif)', fontStyle: 'italic', fontSize: '1.15rem' }}>
-                Tu cajita aún está vacía.
+                Tu pedido aún está vacío.
               </p>
               <p style={{ fontSize: '0.9rem', opacity: 0.78, marginBottom: 20 }}>
-                Arma una cajita de 4, 6 u 8 porciones con tus galletas favoritas.
+                Elige tus bolsitas individuales de Galletas de Mantequilla o Duraznitos.
               </p>
               <a href="#box" className="btn btn--primary" onClick={onClose}>
-                Ir a armar mi caja
+                Elegir bolsitas
               </a>
             </div>
           ) : step === 1 ? (
             <>
-              {cart.map((item) => {
-                const info = summarizeBox(item);
-                return (
-                  <div key={item.id} className="cart-item">
-                    <div className="cart-item__top">
-                      <div>
-                        <strong>{info.boxMeta.name}</strong>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--wine)', fontWeight: 700 }}>
-                          {info.cookiesCount} galletas por caja · incluye empaque
-                        </div>
-                      </div>
-                      <strong>{formatUsd(info.unitTotalUsd * item.quantity)}</strong>
-                    </div>
-
-                    <p className="cart-item__flavors">{info.flavorSummary}</p>
-
-                    <div className="cart-item__foot">
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                        <button
-                          type="button"
-                          className="carousel-arrow"
-                          style={{ width: 30, height: 30 }}
-                          onClick={() => onUpdateQty(item.id, item.quantity - 1)}
-                          aria-label="Disminuir cantidad"
-                        >
-                          <Minus size={14} />
-                        </button>
-                        <strong>{item.quantity}</strong>
-                        <button
-                          type="button"
-                          className="carousel-arrow"
-                          style={{ width: 30, height: 30 }}
-                          onClick={() => onUpdateQty(item.id, item.quantity + 1)}
-                          aria-label="Aumentar cantidad"
-                        >
-                          <Plus size={14} />
-                        </button>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                        <button
-                          type="button"
-                          className="link-btn"
-                          onClick={() => {
-                            onEditItem(item);
-                            onClose();
-                          }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className="link-btn"
-                          onClick={() => onRemoveItem(item.id)}
-                          aria-label="Eliminar caja"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+              {enriched.map((item) => (
+                <div key={item.flavorId} className="cart-item">
+                  <div className="cart-item__top">
+                    <div>
+                      <strong>Bolsita {item.flavor.name}</strong>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--wine)', fontWeight: 700 }}>
+                        {item.flavor.portionLabel} ({item.cookiesCount} galletas en total)
                       </div>
                     </div>
+                    <strong>{formatUsd(item.subtotalUsd)}</strong>
                   </div>
-                );
-              })}
+
+                  <div className="cart-item__foot" style={{ marginTop: 12 }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <button
+                        type="button"
+                        className="carousel-arrow"
+                        style={{ width: 30, height: 30 }}
+                        onClick={() => onUpdateQty(item.flavorId, item.quantity - 1)}
+                        aria-label="Disminuir cantidad"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <strong>{item.quantity}</strong>
+                      <button
+                        type="button"
+                        className="carousel-arrow"
+                        style={{ width: 30, height: 30 }}
+                        onClick={() => onUpdateQty(item.flavorId, item.quantity + 1)}
+                        aria-label="Aumentar cantidad"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => onRemoveItem(item.flavorId)}
+                      aria-label="Eliminar bolsita"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
 
               <div
                 style={{
@@ -280,12 +225,18 @@ export default function CartDrawer({
 
               <div className="form-field">
                 <label>¿Deseas Delivery o Pickup? *</label>
-                <div className="fulfillment-toggle" role="radiogroup" aria-label="¿Deseas Delivery o Pickup?">
+                <div
+                  className="fulfillment-toggle"
+                  role="radiogroup"
+                  aria-label="¿Deseas Delivery o Pickup?"
+                >
                   <button
                     type="button"
                     role="radio"
                     aria-checked={details.fulfillment === 'delivery'}
-                    className={`fulfillment-option ${details.fulfillment === 'delivery' ? 'is-active' : ''}`}
+                    className={`fulfillment-option ${
+                      details.fulfillment === 'delivery' ? 'is-active' : ''
+                    }`}
                     onClick={() => setDetails({ ...details, fulfillment: 'delivery' })}
                   >
                     <strong>Delivery</strong>
@@ -295,7 +246,9 @@ export default function CartDrawer({
                     type="button"
                     role="radio"
                     aria-checked={details.fulfillment === 'pickup'}
-                    className={`fulfillment-option ${details.fulfillment === 'pickup' ? 'is-active' : ''}`}
+                    className={`fulfillment-option ${
+                      details.fulfillment === 'pickup' ? 'is-active' : ''
+                    }`}
                     onClick={() => setDetails({ ...details, fulfillment: 'pickup' })}
                   >
                     <strong>Pickup</strong>
@@ -307,8 +260,8 @@ export default function CartDrawer({
               {details.fulfillment === 'delivery' ? (
                 <>
                   <div className="delivery-notice">
-                    <strong>Importante:</strong> El delivery tiene un costo adicional (pago
-                    aparte) que se calcula y coordina por WhatsApp según tu zona.
+                    <strong>Importante:</strong> El delivery tiene un costo adicional (pago aparte)
+                    que se calcula y coordina por WhatsApp según tu zona.
                   </div>
                   <div className="form-field">
                     <label htmlFor="cf-address">Zona / Dirección para el delivery</label>
@@ -356,7 +309,7 @@ export default function CartDrawer({
                 <textarea
                   id="cf-notes"
                   rows={2}
-                  placeholder="Horario preferido, alergias o indicación especial"
+                  placeholder="Horario preferido o indicación especial"
                   value={details.notes}
                   onChange={(e) => setDetails({ ...details, notes: e.target.value })}
                 />
@@ -365,20 +318,21 @@ export default function CartDrawer({
           ) : (
             <div>
               <p style={{ marginTop: 0, fontSize: '0.88rem', opacity: 0.85 }}>
-                Revisa tu resumen. Al pulsar <strong>Enviar por WhatsApp</strong> se abrirá el chat
-                con tu pedido completo listo para confirmar pago y hora de entrega.
+                Revisa tu resumen. Al pulsar <strong>Enviar pedido por WhatsApp</strong> se abrirá el
+                chat con tu pedido listo para confirmar pago y entrega.
               </p>
               <div className="receipt-box">{orderText}</div>
             </div>
           )}
         </div>
 
-        {cart.length > 0 && (
+        {enriched.length > 0 && (
           <div className="drawer__foot">
             <div className="drawer__summary">
               <div>
                 <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
-                  Total cajitas ({totalCookies} galletas)
+                  Total ({totalBags} {totalBags === 1 ? 'bolsita' : 'bolsitas'} · {totalCookies}{' '}
+                  galletas)
                 </div>
                 <strong style={{ fontFamily: 'var(--f-flavor)', fontSize: '1.45rem' }}>
                   {formatUsd(totalUsd)}

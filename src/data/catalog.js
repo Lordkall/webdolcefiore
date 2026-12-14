@@ -15,14 +15,17 @@ export const FLAVORS = [
     id: 'mantequilla',
     name: 'Galletas de Mantequilla',
     shortName: 'Mantequilla',
+    available: true,
     piecesPerPortion: 15,
-    portionLabel: '15 galletas',
+    portionLabel: 'Bolsita de 15 galletas',
+    shortUnit: '15 galletas',
     priceUsd: 1.0,
     tagline: 'Figuritas doradas, suaves y con el sabor clásico de casa.',
     description:
-      'Delicadas galletas artesanales en forma de corazones, flores y conchitas horneadas con auténtica mantequilla y un sutil aroma a vainilla.',
-    tags: ['Mantequilla real', 'Figuritas surtidas', '15 unid. por porción'],
+      'Delicadas galletas artesanales en forma de corazones, flores y conchitas horneadas con auténtica mantequilla, presentadas en bolsita individual con lazo.',
+    tags: ['Mantequilla real', 'Bolsita individual', '15 unid. · $1.00'],
     image: './images/mantequilla.jpg',
+    bagImage: './images/bolsita-mantequilla.jpg',
     cutoutImage: './images/cutout-mantequilla.png',
     bgColor: '#F9EAD2',
     cardColor: '#FDF3E2',
@@ -33,14 +36,17 @@ export const FLAVORS = [
     id: 'duraznitos',
     name: 'Duraznitos',
     shortName: 'Duraznitos',
+    available: true,
     piecesPerPortion: 5,
-    portionLabel: '5 duraznitos',
+    portionLabel: 'Bolsita de 5 duraznitos',
+    shortUnit: '5 duraznitos',
     priceUsd: 1.0,
-    tagline: 'Suaves bocaditos coloridos envueltos en azúcar brillante.',
+    tagline: 'Galletas a base de leche, suaves y envueltas en azúcar brillante.',
     description:
-      'Tradicionales duraznitos de repostería en tonos pastel (dorado, rosado y menta), con textura esponjosa y delicado rebozado de azúcar cristal.',
-    tags: ['Colores pastel', 'Baño de azúcar', '5 unid. por porción'],
+      'Tradicionales duraznitos a base de leche en colores pasteles, con textura esponjosa y rebozado de azúcar cristal en bolsita individual con cinta.',
+    tags: ['A base de leche', 'Bolsita individual', '5 unid. · $1.00'],
     image: './images/duraznitos.jpg',
+    bagImage: './images/bolsita-duraznitos.jpg',
     cutoutImage: './images/cutout-duraznitos.png',
     bgColor: '#F8DCD7',
     cardColor: '#FDECE9',
@@ -51,14 +57,17 @@ export const FLAVORS = [
     id: 'naranjitas',
     name: 'Naranjitas',
     shortName: 'Naranjitas',
+    available: false,
     piecesPerPortion: 5,
-    portionLabel: '5 naranjitas',
+    portionLabel: 'Próximamente',
+    shortUnit: 'Próximamente',
     priceUsd: 1.0,
     tagline: 'Tiernas galletas alargadas de naranja con lluvia de chocolate.',
     description:
-      'Masa suave y aromática con toque natural de naranja valencia, coronadas generosamente con lluvia de chocolate antes de hornear.',
-    tags: ['Aroma a naranja', 'Lluvia de chocolate', '5 unid. por porción'],
+      'Masa suave y aromática con toque natural de naranja valencia, coronadas generosamente con lluvia de chocolate. Muy pronto disponibles nuevamente.',
+    tags: ['Aroma a naranja', 'Lluvia de chocolate', 'Próximamente'],
     image: './images/naranjitas.jpg',
+    bagImage: './images/naranjitas.jpg',
     cutoutImage: './images/cutout-naranjitas.png?v=real4',
     bgColor: '#FCE5C2',
     cardColor: '#FEF2DE',
@@ -69,14 +78,17 @@ export const FLAVORS = [
     id: 'chocos',
     name: 'Chocos',
     shortName: 'Chocos',
+    available: false,
     piecesPerPortion: 6,
-    portionLabel: '6 chocos',
+    portionLabel: 'Próximamente',
+    shortUnit: 'Próximamente',
     priceUsd: 2.0,
     tagline: 'Esponjosas galletas de cacao con alegre lluvia de colores.',
     description:
-      'Nuestras galletas consentidas de cacao suave, horneadas con forma abombada y cubiertas con coloridas grageas crujientes.',
-    tags: ['Cacao suave', 'Lluvia de colores', '6 unid. por porción'],
+      'Nuestras galletas de cacao suave horneadas con forma abombada y cubiertas con coloridas grageas crujientes. Muy pronto disponibles nuevamente.',
+    tags: ['Cacao suave', 'Lluvia de colores', 'Próximamente'],
     image: './images/chocos.jpg',
+    bagImage: './images/chocos.jpg',
     cutoutImage: './images/cutout-chocos.png',
     bgColor: '#EAD7D0',
     cardColor: '#F5E9E4',
@@ -85,65 +97,27 @@ export const FLAVORS = [
   },
 ];
 
-/**
- * Tamaños de caja diseñados para optimizar costos de empaque
- * (caja, blonda, papel encerado, cinta y sticker) y ofrecer
- * cajitas abundantes desde 20 hasta 120 galletas.
- */
-export const BOX_SIZES = [
-  {
-    id: 'petite',
-    name: 'Cajita Petite',
-    portions: 4,
-    cookieRange: '20 a 60 galletas',
-    packagingUsd: 2.0,
-    packagingNote: 'Cajita Dolce Fiore con asa y visor ($0.50/porción)',
-    badge: null,
-    description: 'Ideal para probar los 4 sabores en una cajita surtida para llevar.',
-  },
-  {
-    id: 'dolce',
-    name: 'Caja Clásica Dolce',
-    portions: 6,
-    cookieRange: '30 a 90 galletas',
-    packagingUsd: 2.0,
-    packagingNote: 'Caja panorámica Dolce Fiore con visor ($0.33/porción)',
-    badge: 'Recomendada',
-    description: 'Mejor relación cantidad-empaque: perfecta para compartir.',
-  },
-  {
-    id: 'gran-fiore',
-    name: 'Caja Gran Fiore',
-    portions: 8,
-    cookieRange: '40 a 120 galletas',
-    packagingUsd: 2.0,
-    packagingNote: 'Caja grande Dolce Fiore con visor ($0.25/porción)',
-    badge: 'Más rendidora',
-    description: 'Máxima abundancia para reuniones, fiestas o mesas dulces.',
-  },
-];
-
 export const REVIEWS = [
   {
     id: 'r1',
     author: 'Mariana G.',
     quote:
-      'Los duraznitos son súper suaves y los colores se ven preciosos. Pedí la Caja Dolce y nos duró un suspiro en la merienda.',
-    tag: 'Caja Clásica Dolce',
+      'Los duraznitos a base de leche son súper suaves y los colores se ven preciosos. Las bolsitas individuales son perfectas para la merienda.',
+    tag: 'Duraznitos',
   },
   {
     id: 'r2',
     author: 'Carlos & Sofía',
     quote:
-      'Las de mantequilla se deshacen solas y las Naranjitas con lluvia de chocolate son adictivas. Qué práctico ver el total en $ y Bs. BCV.',
-    tag: 'Caja Gran Fiore',
+      'Las de mantequilla se deshacen solas y la presentación en bolsita con su lazo es hermosa. Qué práctico ver el total en $ y Bs. BCV.',
+    tag: 'Galletas de Mantequilla',
   },
   {
     id: 'r3',
     author: 'Valeria R.',
     quote:
-      'Las Chocos con lluvia de colores fueron las favoritas de los niños. Todo llega súper cuidado y bien empacado.',
-    tag: 'Cajita Petite',
+      'Súper frescas y hechas con cariño en Trujillo. Pedimos varias bolsitas para compartir en familia y nos encantaron.',
+    tag: 'Pedido individual',
   },
 ];
 

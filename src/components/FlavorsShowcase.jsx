@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Clock } from 'lucide-react';
 import { FLAVORS, formatUsd, formatBs } from '../data/catalog';
 
 export default function FlavorsShowcase({ bcvRate, onQuickAddFlavor }) {
@@ -35,7 +35,7 @@ export default function FlavorsShowcase({ bcvRate, onQuickAddFlavor }) {
       <div className="container">
         <div className="flavors__header">
           <div>
-            <span className="eyebrow">Nuestros 4 sabores</span>
+            <span className="eyebrow">Nuestros sabores</span>
             <h2 className="section-title">
               Muchos antojos. <span className="italic-serif">Un dulce dilema:</span> elegir.
             </h2>
@@ -48,16 +48,32 @@ export default function FlavorsShowcase({ bcvRate, onQuickAddFlavor }) {
 
         <div className="flavors__stage">
           <div className="flavors__photo-frame">
-            <img src={current.image} alt={current.name} />
-            <div className="flavors__price-chip">
-              <strong>
-                {current.portionLabel} · {formatUsd(current.priceUsd)}
-              </strong>
-              <span>{formatBs(current.priceUsd, bcvRate)}</span>
-            </div>
+            <img
+              src={current.available ? current.bagImage : current.image}
+              alt={current.name}
+              style={!current.available ? { filter: 'grayscale(30%) opacity(0.85)' } : undefined}
+            />
+            {current.available ? (
+              <div className="flavors__price-chip">
+                <strong>
+                  {current.shortUnit} · {formatUsd(current.priceUsd)}
+                </strong>
+                <span>{formatBs(current.priceUsd, bcvRate)}</span>
+              </div>
+            ) : (
+              <div className="flavors__price-chip" style={{ background: 'var(--wine)' }}>
+                <strong>Próximamente</strong>
+                <span>Pronto disponible</span>
+              </div>
+            )}
           </div>
 
           <div>
+            {!current.available && (
+              <span className="coming-soon-pill" style={{ marginBottom: 12 }}>
+                <Clock size={14} /> Próximamente
+              </span>
+            )}
             <h3 className="flavors__name">{current.name}</h3>
             <p className="flavors__tagline">{current.tagline}</p>
             <p className="flavors__desc">{current.description}</p>
@@ -70,13 +86,19 @@ export default function FlavorsShowcase({ bcvRate, onQuickAddFlavor }) {
               ))}
             </div>
 
-            <a
-              href="#box"
-              className="btn btn--primary"
-              onClick={() => onQuickAddFlavor(current.id)}
-            >
-              <Plus size={17} /> Incluir {current.shortName} en mi caja
-            </a>
+            {current.available ? (
+              <a
+                href="#box"
+                className="btn btn--primary"
+                onClick={() => onQuickAddFlavor(current.id)}
+              >
+                <Plus size={17} /> Agregar bolsita de {current.shortName}
+              </a>
+            ) : (
+              <button type="button" className="btn btn--outline" disabled>
+                Disponible próximamente
+              </button>
+            )}
           </div>
         </div>
 
@@ -95,7 +117,9 @@ export default function FlavorsShowcase({ bcvRate, onQuickAddFlavor }) {
               <button
                 key={flavor.id}
                 type="button"
-                className={`flavor-thumb ${idx === activeIndex ? 'is-active' : ''}`}
+                className={`flavor-thumb ${idx === activeIndex ? 'is-active' : ''} ${
+                  !flavor.available ? 'is-coming-soon' : ''
+                }`}
                 style={{ backgroundColor: flavor.cardColor }}
                 onClick={() => setActiveIndex(idx)}
               >
@@ -107,7 +131,9 @@ export default function FlavorsShowcase({ bcvRate, onQuickAddFlavor }) {
                 <div>
                   <strong>{flavor.shortName}</strong>
                   <span>
-                    {flavor.portionLabel} · {formatUsd(flavor.priceUsd)}
+                    {flavor.available
+                      ? `${flavor.shortUnit} · ${formatUsd(flavor.priceUsd)}`
+                      : 'Próximamente'}
                   </span>
                 </div>
               </button>

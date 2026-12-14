@@ -30,7 +30,9 @@ export default function Hero({ bcvRate }) {
     >
       <img src={flavor.cutoutImage} alt={flavor.name} />
       <span className="hero-float-cookie__pill">
-        {flavor.shortName} · {flavor.portionLabel} · {formatUsd(flavor.priceUsd)}
+        {flavor.available
+          ? `${flavor.shortName} · ${flavor.shortUnit} · ${formatUsd(flavor.priceUsd)}`
+          : `${flavor.shortName} · Próximamente`}
       </span>
     </a>
   );
@@ -67,27 +69,27 @@ export default function Hero({ bcvRate }) {
               <img src="./images/logo-dolce-fiore.png" alt="Dolce Fiore Repostería" />
             </div>
 
-            <span className="hero__badge">4 sabores artesanales · $ y Bs. (Tasa BCV)</span>
+            <span className="hero__badge">Bolsitas individuales · $ y Bs. (Tasa BCV)</span>
 
             <h1 className="hero__headline">
               Galletas artesanales, <span className="italic-serif">hechas en casa.</span>
             </h1>
 
             <p className="hero__sub">
-              Arma tu cajita con Mantequilla, Duraznitos, Naranjitas y Chocos desde Trujillo.
+              Pide tus bolsitas individuales de Mantequilla y Duraznitos desde Trujillo.
             </p>
 
             <div className="hero__ctas">
               <a href="#box" className="btn btn--primary">
-                Arma tu caja <ArrowRight size={17} />
+                Hacer mi pedido <ArrowRight size={17} />
               </a>
               <a href="#sabores" className="btn btn--outline">
-                Ver los 4 sabores
+                Ver sabores
               </a>
             </div>
 
             <span className="hero__micro">
-              Desde {formatUsd(1)} la porción ({formatBs(1, bcvRate)} hoy)
+              Bolsitas a {formatUsd(1)} ({formatBs(1, bcvRate)} hoy)
             </span>
           </div>
 
