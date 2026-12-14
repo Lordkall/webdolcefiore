@@ -1,8 +1,8 @@
 export const BRAND = {
   name: 'Dolce Fiore',
   subtitle: 'Repostería',
-  whatsappNumber: '584162339930',
-  whatsappDisplay: '0416-2339930',
+  whatsappNumber: '584165100646',
+  whatsappDisplay: '0416-5100646',
   instagram: '@dolcefiorereposteria',
   instagramUrl: 'https://www.instagram.com/dolcefiorereposteria/',
   address: 'Urbanización El Prado, Trujillo, Venezuela',
