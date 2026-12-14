@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ShoppingBag, ArrowRight } from 'lucide-react';
-import { FLAVORS, formatUsd, formatBs } from './data/catalog';
+import { FLAVORS } from './data/catalog';
 import { useBcvRate } from './hooks/useBcvRate';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -17,8 +16,6 @@ export default function App() {
   const bcv = useBcvRate();
 
   const [activeSection, setActiveSection] = useState('sabores');
-  const [hideNavForBuilder, setHideNavForBuilder] = useState(false);
-
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderSentNotice, setOrderSentNotice] = useState(false);
@@ -26,14 +23,6 @@ export default function App() {
   useEffect(() => {
     const sections = ['sabores', 'box', 'donde', 'historia'];
     const handleScroll = () => {
-      const boxEl = document.getElementById('box');
-      if (boxEl && window.innerWidth > 1020) {
-        const rect = boxEl.getBoundingClientRect();
-        setHideNavForBuilder(rect.top < 80 && rect.bottom > 220);
-      } else {
-        setHideNavForBuilder(false);
-      }
-
       const scrollPos = window.scrollY + 180;
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
@@ -45,12 +34,8 @@ export default function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
     handleScroll();
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const handleIncrement = (flavorId) => {
@@ -107,16 +92,12 @@ export default function App() {
   }, {});
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotalUsd = cart.reduce((sum, item) => {
-    const fl = FLAVORS.find((f) => f.id === item.flavorId);
-    return sum + (fl ? fl.priceUsd * item.quantity : 0);
-  }, 0);
 
   return (
     <>
       <Navbar
         activeSection={activeSection}
-        hideForBuilder={hideNavForBuilder}
+        hideForBuilder={false}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         bcv={bcv}
@@ -140,34 +121,6 @@ export default function App() {
       </main>
 
       <Footer bcvRate={bcv.rate} />
-
-      {/* Floating Cart Pill (always reachable on mobile & desktop) */}
-      {!cartOpen && (
-        <button
-          type="button"
-          className={`floating-cart ${cartCount > 0 ? 'has-items' : ''}`}
-          onClick={() => setCartOpen(true)}
-          aria-label="Abrir mi pedido"
-        >
-          <span className="floating-cart__icon">
-            <ShoppingBag size={18} />
-            <span className="floating-cart__badge">{cartCount}</span>
-          </span>
-          {cartCount > 0 ? (
-            <span className="floating-cart__text">
-              <strong>{formatUsd(cartTotalUsd)}</strong>
-              <small>{formatBs(cartTotalUsd, bcv.rate)}</small>
-            </span>
-          ) : (
-            <span className="floating-cart__text">
-              <strong>Mi pedido</strong>
-            </span>
-          )}
-          <span className="floating-cart__cta">
-            {cartCount > 0 ? 'Pedir' : 'Ver'} <ArrowRight size={15} />
-          </span>
-        </button>
-      )}
 
       <CartDrawer
         isOpen={cartOpen}

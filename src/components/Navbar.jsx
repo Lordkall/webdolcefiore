@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingBag, MessageCircle, Menu, X } from 'lucide-react';
+import { ShoppingCart, MessageCircle, Menu, X } from 'lucide-react';
 import { BRAND } from '../data/catalog';
 
 const NAV_ITEMS = [
@@ -55,8 +55,8 @@ export default function Navbar({
           <span>Contáctanos</span>
         </a>
 
-        <button type="button" className="nav-cart" onClick={onOpenCart}>
-          <ShoppingBag size={16} />
+        <button type="button" className="nav-cart" onClick={onOpenCart} aria-label="Ver carrito de pedido">
+          <ShoppingCart size={18} />
           <span>Mi pedido</span>
           <span className="nav-cart__badge">{cartCount}</span>
         </button>
