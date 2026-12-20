@@ -12,8 +12,9 @@ export default function OurStory() {
         <div className="story__grid">
           <div className="story__photo">
             <img
-              src="./images/bolsita-duraznitos.jpg?v=clean2"
-              alt="Duraznitos a base de leche Dolce Fiore en bolsitas individuales"
+              src="./images/bolsa-navidad-2.jpg"
+              alt="Bolsita especial Dolce Fiore con duraznitos y galletas de mantequilla"
+              style={{ objectPosition: 'center 45%' }}
             />
             <div className="story__photo-foot">
               <span style={{ fontFamily: 'var(--f-serif)', fontStyle: 'italic' }}>

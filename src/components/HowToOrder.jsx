@@ -53,13 +53,13 @@ export default function HowToOrder({ bcvRate }) {
 
             <div className="polaroid">
               <img
-                src="./images/bolsita-mantequilla.jpg"
-                alt="Bolsita individual de galletas Dolce Fiore"
-                style={{ objectPosition: 'center 35%' }}
+                src="./images/bolsa-navidad-1.jpg"
+                alt="Bolsita de regalo Dolce Fiore con galletas surtidas"
+                style={{ objectPosition: 'center 42%' }}
               />
               <div className="polaroid__caption">
-                <span>Bolsitas individuales selladas con cinta.</span>
-                <span className="polaroid__stamp">DISPONIBLE HOY</span>
+                <span>Bolsitas surtidas con etiqueta y lazo Dolce Fiore.</span>
+                <span className="polaroid__stamp">PARA REGALAR</span>
               </div>
             </div>
           </div>
