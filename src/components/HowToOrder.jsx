@@ -17,7 +17,8 @@ export default function HowToOrder({ bcvRate }) {
                 <h3>1. Elige tus bolsitas individuales</h3>
                 <p>
                   Disponibles hoy en presentación individual: Galletas de Mantequilla (15 unid. ·
-                  $1.00) y Duraznitos a base de leche (5 unid. · $1.00).
+                  $1.00), Duraznitos a base de leche (5 unid. · $1.00) y Naranjitas con lluvia de
+                  chocolate (5 unid. · $1.00).
                 </p>
                 <div className="step-pills">
                   <span className="step-pill">Bolsitas de $1.00</span>
@@ -68,7 +69,7 @@ export default function HowToOrder({ bcvRate }) {
             <h3>Presentación disponible y próximos lanzamientos</h3>
             <p style={{ margin: '0 0 12px', fontSize: '0.9rem', opacity: 0.85 }}>
               Por ahora trabajamos con nuestras bolsitas individuales a $1.00. Muy pronto
-              sumaremos Naranjitas, Chocos y cajas personalizadas.
+              sumaremos Chocos y cajas personalizadas.
             </p>
 
             <table className="pack-table">

@@ -127,7 +127,7 @@ export default function CartDrawer({
                 Tu pedido aún está vacío.
               </p>
               <p style={{ fontSize: '0.9rem', opacity: 0.78, marginBottom: 20 }}>
-                Elige tus bolsitas individuales de Galletas de Mantequilla o Duraznitos.
+                Elige tus bolsitas individuales de Mantequilla, Duraznitos o Naranjitas.
               </p>
               <a href="#box" className="btn btn--primary" onClick={onClose}>
                 Elegir bolsitas

@@ -36,10 +36,11 @@ export default function OurStory() {
               sobremesas, los cafés de media tarde y esos detalles que alegran el día.
             </p>
             <p>
-              Hoy puedes disfrutar nuestras <strong>Galletas de Mantequilla</strong> y{' '}
-              <strong>Duraznitos a base de leche</strong> en prácticas bolsitas individuales desde{' '}
-              <strong>$1.00</strong> — y muy pronto volverán las Naranjitas, los Chocos y nuestras
-              cajas personalizadas de regalo.
+              Hoy puedes disfrutar nuestras <strong>Galletas de Mantequilla</strong>,{' '}
+              <strong>Duraznitos a base de leche</strong> y{' '}
+              <strong>Naranjitas con lluvia de chocolate</strong> en prácticas bolsitas individuales
+              desde <strong>$1.00</strong> — y muy pronto volverán los Chocos y nuestras cajas
+              personalizadas de regalo.
             </p>
             <p>
               Cada pedido se prepara con ingredientes frescos para que cada galleta llegue suave,

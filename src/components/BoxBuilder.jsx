@@ -32,7 +32,7 @@ export default function BoxBuilder({
           </h2>
           <p className="builder__sub">
             Actualmente despachamos en <strong>bolsitas individuales selladas con cinta</strong> de
-            Mantequilla y Duraznitos. Elige cuántas bolsitas deseas y agrégalas a tu pedido.
+            Mantequilla, Duraznitos y Naranjitas. Elige cuántas bolsitas deseas y arma tu pedido.
           </p>
         </div>
 

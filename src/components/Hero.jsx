@@ -84,7 +84,7 @@ export default function Hero({ bcvRate }) {
             </h1>
 
             <p className="hero__sub">
-              Pide tus bolsitas individuales de Mantequilla y Duraznitos desde Trujillo.
+              Pide tus bolsitas individuales de Mantequilla, Duraznitos y Naranjitas desde Trujillo.
             </p>
 
             <div className="hero__ctas">
